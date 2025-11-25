@@ -1,0 +1,95 @@
+# models.py
+
+class Task:
+    def __init__(self, title: str, done: bool = False):
+        self.title = title
+        self.done = done
+
+    def toggle(self):
+        
+        self.done = not self.done
+
+
+class TaskManager:
+    def __init__(self):
+        self.tasks: list[Task] = []
+
+    def add_task(self, title: str):
+        self.tasks.append(Task(title))
+
+    def remove_task(self, task: Task):
+        self.tasks.remove(task)
+
+    def get_tasks(self):
+        return self.tasks
+
+#segund parte!!
+
+
+import Flet as ft
+from models import TaskManager, Task
+
+task_manager = TaskManager()
+
+def main(page: ft.Page):
+    page.title = "Organizador de Tarefas - POO + Flet"
+    page.window_width = 350
+    page.window_height = 600
+
+    task_input = ft.TextField(label="Nova tarefa", expand=True)
+
+    task_list_view = ft.Column()
+
+    def atualizar_lista():
+        task_list_view.controls = []
+
+        for task in task_manager.get_tasks():
+
+            def marcar_concluida(e, t=task):
+                t.toggle()
+                atualizar_lista()
+                page.update()
+
+            def remover(e, t=task):
+                task_manager.remove_task(t)
+                atualizar_lista()
+                page.update()
+
+            task_row = ft.Row(
+                [
+                    ft.Checkbox(value=task.done, on_change=marcar_concluida),
+                    ft.Text(
+                        task.title,
+                        strike=task.done,
+                        expand=True
+                    ),
+                    ft.IconButton(
+                        icon=ft.icons.DELETE, 
+                        on_click=remover,
+                        icon_color="red"
+                    )
+                ]
+            )
+            task_list_view.controls.append(task_row)
+
+        page.update()
+
+    def adicionar_tarefa(e):
+        if task_input.value.strip():
+            task_manager.add_task(task_input.value)
+            task_input.value = ""
+            atualizar_lista()
+            page.update()
+
+    page.add(
+        ft.Column(
+            [
+                ft.Row([task_input, ft.IconButton(icon=ft.icons.ADD, on_click=adicionar_tarefa)]),
+                ft.Divider(),
+                ft.Text("Tarefas:", size=20, weight="bold"),
+                task_list_view
+            ]
+        )
+    )
+
+ft.app(target=main)
